@@ -49,24 +49,22 @@ class DocumentDTO(BaseModel):
     id: UUID
     owner_id: UUID
     filename: str
-    content_type: str
-    file_size: int
+    file_hash: str
     status: DocumentStatus
     page_count: int
+    pages_content: list[dict[str, int | str]] = Field(default_factory=list)
     error_message: str | None = None
     created_at: datetime
-    updated_at: datetime
 
 
 class DocumentChunkDTO(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
-    document_id: UUID
+    doc_id: UUID
+    page_num: int
     chunk_index: int
     content: str
-    page_number: int
-    token_count: int
 
 
 class MatrixConfigDTO(BaseModel):

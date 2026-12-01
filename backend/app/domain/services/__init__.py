@@ -110,3 +110,15 @@ class TokenService(ABC):
 class TaskQueue(ABC):
     @abstractmethod
     def enqueue_document_processing(self, document_id: UUID) -> None: ...
+
+
+class TelemetryLogger(ABC):
+    @abstractmethod
+    async def log(
+        self,
+        task_type: str,
+        model_name: str,
+        latency_ms: int,
+        tokens_used: int = 0,
+        is_success: bool = True,
+    ) -> None: ...

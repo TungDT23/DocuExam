@@ -27,22 +27,20 @@ export interface DocumentItem {
   id: string;
   owner_id: string;
   filename: string;
-  content_type: string;
-  file_size: number;
+  file_hash: string;
   status: DocumentStatus;
   page_count: number;
+  pages_content: Array<{ page_num: number; text: string }>;
   error_message: string | null;
   created_at: string;
-  updated_at: string;
 }
 
 export interface DocumentChunk {
   id: string;
-  document_id: string;
+  doc_id: string;
+  page_num: number;
   chunk_index: number;
   content: string;
-  page_number: number;
-  token_count: number;
 }
 
 export interface Citation {

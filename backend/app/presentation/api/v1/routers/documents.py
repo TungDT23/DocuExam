@@ -11,11 +11,13 @@ from app.domain.entities import User
 from app.domain.exceptions import EntityNotFoundError
 from app.domain.value_objects import Role
 from app.infrastructure.config import Settings, get_settings
+from app.infrastructure.parsers.document_parser import CompositeDocumentParser
 from app.infrastructure.persistence.repositories import SQLAlchemyDocumentRepository
 from app.infrastructure.search.hybrid_search import PostgresHybridSearchRepository
 from app.infrastructure.workers.celery_app import CeleryTaskQueue
 from app.presentation.dependencies import (
     get_current_user,
+    get_document_parser,
     get_document_repo,
     get_search_repo,
     get_task_queue,
@@ -31,14 +33,16 @@ async def upload_document(
     current_user: Annotated[User, Depends(require_roles(Role.CREATOR, Role.ADMIN))],
     doc_repo: Annotated[SQLAlchemyDocumentRepository, Depends(get_document_repo)],
     task_queue: Annotated[CeleryTaskQueue, Depends(get_task_queue)],
+    parser: Annotated[CompositeDocumentParser, Depends(get_document_parser)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> DocumentDTO:
     raw_bytes = await file.read()
     use_case = ValidateAndUploadDocument(
         doc_repo=doc_repo,
         task_queue=task_queue,
+        parser=parser,
         upload_dir=settings.upload_dir,
-        max_size_bytes=settings.max_upload_size_mb * 1024 * 1024,
+        max_size_bytes=min(settings.max_upload_size_mb, 20) * 1024 * 1024,
     )
     return await use_case.execute(
         owner_id=current_user.id,

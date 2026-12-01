@@ -8,7 +8,7 @@ from docx import Document as DocxDocument
 from weasyprint import HTML
 
 from app.domain.entities import Exam
-from app.domain.exceptions import DocumentProcessingError
+from app.domain.exceptions import DocumentProcessingError, InvalidDocumentError
 from app.domain.services import DocumentParser, ExamExporter, ParsedPage
 
 
@@ -21,25 +21,53 @@ class CompositeDocumentParser(DocumentParser):
             return self._parse_pdf(path)
         if ext == ".docx" or "wordprocessingml" in content_type.lower():
             return self._parse_docx(path)
-        raise DocumentProcessingError(f"Unsupported file format: {ext or content_type}")
+        raise InvalidDocumentError(
+            f"Unsupported file format: {ext or content_type}",
+            error_code="UNSUPPORTED_FILE_TYPE",
+        )
 
     @staticmethod
     def _parse_pdf(path: Path) -> list[ParsedPage]:
         pages: list[ParsedPage] = []
-        with fitz.open(path) as pdf:
-            for idx, page in enumerate(pdf, start=1):
-                text = page.get_text("text").strip()
-                if text:
-                    pages.append(ParsedPage(page_number=idx, text=text))
+        try:
+            with fitz.open(path) as pdf:
+                if pdf.needs_pass:
+                    raise InvalidDocumentError(
+                        "Password-protected PDF files are not supported.",
+                        error_code="PASSWORD_PROTECTED_PDF",
+                    )
+                for idx, page in enumerate(pdf, start=1):
+                    text = page.get_text("text").strip()
+                    if text:
+                        pages.append(ParsedPage(page_number=idx, text=text))
+        except InvalidDocumentError:
+            raise
+        except Exception as exc:
+            raise DocumentProcessingError(f"Failed to parse PDF: {exc}") from exc
+
+        if not pages:
+            raise InvalidDocumentError(
+                "Scanned image-only PDF with zero extractable text is not supported.",
+                error_code="SCANNED_PDF_NO_TEXT",
+            )
         return pages
 
     @staticmethod
     def _parse_docx(path: Path) -> list[ParsedPage]:
-        doc = DocxDocument(str(path))
+        try:
+            doc = DocxDocument(str(path))
+        except Exception as exc:
+            raise InvalidDocumentError(
+                "DOCX file is corrupted or password-protected.",
+                error_code="INVALID_DOCX",
+            ) from exc
         paragraphs = [p.text.strip() for p in doc.paragraphs if p.text.strip()]
         if not paragraphs:
-            return []
-        return [ParsedPage(page_number=1, text="\n".join(paragraphs))]
+            raise InvalidDocumentError(
+                "DOCX file contains zero extractable text.",
+                error_code="EMPTY_DOCUMENT_TEXT",
+            )
+        return [ParsedPage(page_number=1, text="\n\n".join(paragraphs))]
 
 
 class WeasyPrintExamExporter(ExamExporter):

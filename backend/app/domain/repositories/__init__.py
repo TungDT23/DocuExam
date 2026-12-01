@@ -42,6 +42,9 @@ class DocumentRepository(ABC):
     async def get_by_id(self, document_id: UUID) -> Document | None: ...
 
     @abstractmethod
+    async def get_by_hash(self, owner_id: UUID, file_hash: str) -> Document | None: ...
+
+    @abstractmethod
     async def list_by_owner(self, owner_id: UUID) -> list[Document]: ...
 
     @abstractmethod

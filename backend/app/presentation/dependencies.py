@@ -16,7 +16,10 @@ from app.infrastructure.ai.gemini_gateway import (
     RapidFuzzCitationVerifier,
 )
 from app.infrastructure.config import Settings, get_settings
-from app.infrastructure.parsers.document_parser import WeasyPrintExamExporter
+from app.infrastructure.parsers.document_parser import (
+    CompositeDocumentParser,
+    WeasyPrintExamExporter,
+)
 from app.infrastructure.persistence.database import get_db_session
 from app.infrastructure.persistence.repositories import (
     SQLAlchemyDocumentRepository,
@@ -67,6 +70,10 @@ def get_llm_gateway(settings: Annotated[Settings, Depends(get_settings)]) -> Gem
 
 def get_citation_verifier() -> RapidFuzzCitationVerifier:
     return RapidFuzzCitationVerifier()
+
+
+def get_document_parser() -> CompositeDocumentParser:
+    return CompositeDocumentParser()
 
 
 def get_exam_exporter() -> WeasyPrintExamExporter:

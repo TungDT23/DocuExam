@@ -63,7 +63,7 @@ export function ExamRoomPage() {
   });
 
   useEffect(() => {
-    if (!submission || submission.status !== "in_progress") return;
+    if (!submission || submission.status !== "IN_PROGRESS") return;
     const timer = window.setInterval(() => {
       tickSecond();
     }, 1000);
@@ -78,7 +78,7 @@ export function ExamRoomPage() {
 
   const handleAnswerChange = (questionId: string, value: string) => {
     setAnswer(questionId, value);
-    if (submission && submission.status === "in_progress") {
+    if (submission && submission.status === "IN_PROGRESS") {
       void roomApi.autosave(submission.id, questionId, value).then(() => markSaved());
     }
   };
@@ -114,7 +114,7 @@ export function ExamRoomPage() {
     );
   }
 
-  if (submission.status === "graded") {
+  if (submission.status === "SUBMITTED") {
     return (
       <div className="space-y-6">
         <Card>
@@ -201,7 +201,7 @@ export function ExamRoomPage() {
           <CardContent className="space-y-4">
             <p className="text-base font-medium text-slate-900">{currentQuestion.prompt}</p>
 
-            {currentQuestion.question_type === "multiple_choice" ? (
+            {currentQuestion.question_type === "MCQ" ? (
               <div className="space-y-2">
                 {currentQuestion.options.map((opt) => (
                   <label

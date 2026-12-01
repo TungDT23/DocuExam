@@ -97,14 +97,13 @@ class SQLAlchemyDocumentRepository(DocumentRepository):
             id=m.id,
             owner_id=m.owner_id,
             filename=m.filename,
-            content_type=m.content_type,
+            file_hash=m.file_hash,
             file_path=m.file_path,
-            file_size=m.file_size,
             status=DocumentStatus(m.status),
-            page_count=m.page_count,
             error_message=m.error_message,
+            page_count=m.page_count,
+            pages_content=list(m.pages_content or []),
             created_at=m.created_at,
-            updated_at=m.updated_at,
         )
 
     async def get_by_id(self, document_id: UUID) -> Document | None:
@@ -112,6 +111,16 @@ class SQLAlchemyDocumentRepository(DocumentRepository):
             select(DocumentModel).where(DocumentModel.id == document_id)
         )
         model = res.scalar_one_or_none()
+        return self._to_entity(model) if model else None
+
+    async def get_by_hash(self, owner_id: UUID, file_hash: str) -> Document | None:
+        res = await self._session.execute(
+            select(DocumentModel).where(
+                DocumentModel.owner_id == owner_id,
+                DocumentModel.file_hash == file_hash,
+            )
+        )
+        model = res.scalars().first()
         return self._to_entity(model) if model else None
 
     async def list_by_owner(self, owner_id: UUID) -> list[Document]:
@@ -136,14 +145,13 @@ class SQLAlchemyDocumentRepository(DocumentRepository):
             id=document.id,
             owner_id=document.owner_id,
             filename=document.filename,
-            content_type=document.content_type,
+            file_hash=document.file_hash,
             file_path=document.file_path,
-            file_size=document.file_size,
             status=document.status.value,
-            page_count=document.page_count,
             error_message=document.error_message,
+            page_count=document.page_count,
+            pages_content=document.pages_content,
             created_at=document.created_at,
-            updated_at=document.updated_at,
         )
         self._session.add(model)
         await self._session.commit()
@@ -156,8 +164,8 @@ class SQLAlchemyDocumentRepository(DocumentRepository):
         model = res.scalar_one()
         model.status = document.status.value
         model.page_count = document.page_count
+        model.pages_content = document.pages_content
         model.error_message = document.error_message
-        model.updated_at = datetime.now(timezone.utc)
         await self._session.commit()
         return self._to_entity(model)
 

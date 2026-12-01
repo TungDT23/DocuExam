@@ -33,7 +33,7 @@ export function AnalyticsPage() {
 
   const benchmarkMutation = useMutation({
     mutationFn: () => {
-      const readyIds = documents.filter((d) => d.status === "ready").map((d) => d.id);
+      const readyIds = documents.filter((d) => d.status === "READY").map((d) => d.id);
       return analyticsApi.runBenchmark(readyIds, queryText, 5);
     },
   });

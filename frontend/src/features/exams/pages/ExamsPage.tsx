@@ -40,7 +40,7 @@ export function ExamsPage() {
 
   const { data: exams = [] } = useQuery({ queryKey: ["exams"], queryFn: examsApi.list });
   const { data: documents = [] } = useQuery({ queryKey: ["documents"], queryFn: documentsApi.list });
-  const readyDocs = documents.filter((d) => d.status === "ready");
+  const readyDocs = documents.filter((d) => d.status === "READY");
 
   const activeExam = selectedExam ?? exams[0] ?? null;
   const primaryDocId = activeExam?.document_ids[0];
@@ -267,7 +267,7 @@ export function ExamsPage() {
                       }`}
                     >
                       <div className="font-medium text-slate-500 mb-1">
-                        Chunk #{chunk.chunk_index + 1} • Page {chunk.page_number}
+                        Chunk #{chunk.chunk_index + 1} • Page {chunk.page_num}
                       </div>
                       <p className="text-slate-800">
                         {isMatch ? highlightText(chunk.content, highlightedQuote) : chunk.content}
