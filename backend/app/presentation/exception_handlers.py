@@ -1,4 +1,4 @@
-"""Maps DomainExceptions to standardized HTTP JSON responses."""
+"""Maps DomainExceptions to standardized HTTP JSON responses {error_code, message, details}."""
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -43,5 +43,9 @@ def register_exception_handlers(app: FastAPI) -> None:
         status_code = _STATUS_MAP.get(type(exc), 400)
         return JSONResponse(
             status_code=status_code,
-            content={"error": {"code": exc.code, "message": exc.message}},
+            content={
+                "error_code": exc.error_code,
+                "message": exc.message,
+                "details": exc.details,
+            },
         )

@@ -12,7 +12,7 @@ export function RegisterPage() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<Role>("teacher");
+  const [role, setRole] = useState<Role>("CREATOR");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -23,7 +23,7 @@ export function RegisterPage() {
     try {
       const res = await authApi.register({ email, full_name: fullName, password, role });
       setAuth(res.access_token, res.user);
-      navigate(res.user.role === "student" ? "/room" : "/documents");
+      navigate(res.user.role === "STUDENT" ? "/room" : "/documents");
     } catch {
       setError("Registration failed. Email may already be in use.");
     } finally {
@@ -84,9 +84,9 @@ export function RegisterPage() {
                 onChange={(e) => setRole(e.target.value as Role)}
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
-                <option value="teacher">Teacher (Author & Grader)</option>
-                <option value="student">Student (Examinee)</option>
-                <option value="admin">Admin</option>
+                <option value="CREATOR">Creator (Teacher / Author)</option>
+                <option value="STUDENT">Student (Examinee)</option>
+                <option value="ADMIN">Admin</option>
               </select>
             </div>
             <Button type="submit" disabled={loading} className="w-full">

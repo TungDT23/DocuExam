@@ -26,7 +26,7 @@ class RegisterUser:
         user = User(
             email=request.email,
             full_name=request.full_name,
-            hashed_password=self._hasher.hash(request.password),
+            password_hash=self._hasher.hash(request.password),
             role=request.role,
         )
         created = await self._user_repo.create(user)
@@ -47,7 +47,7 @@ class LoginUser:
 
     async def execute(self, request: LoginRequest) -> AuthResponse:
         user = await self._user_repo.get_by_email(request.email)
-        if user is None or not self._hasher.verify(request.password, user.hashed_password):
+        if user is None or not self._hasher.verify(request.password, user.password_hash):
             raise InvalidCredentialsError()
 
         token = self._token_service.create_access_token(user.id, user.role)

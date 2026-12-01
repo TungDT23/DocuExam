@@ -18,26 +18,22 @@ class PostgresHybridSearchRepository(HybridSearchRepository):
     def _to_entity(m: DocumentChunkModel) -> DocumentChunk:
         return DocumentChunk(
             id=m.id,
-            document_id=m.document_id,
+            doc_id=m.doc_id,
+            page_num=m.page_num,
             chunk_index=m.chunk_index,
             content=m.content,
-            page_number=m.page_number,
-            token_count=m.token_count,
             embedding=list(m.embedding) if m.embedding is not None else None,
-            metadata=m.metadata_json,
         )
 
     async def save_chunks(self, chunks: list[DocumentChunk]) -> None:
         models = [
             DocumentChunkModel(
                 id=c.id,
-                document_id=c.document_id,
+                doc_id=c.doc_id,
+                page_num=c.page_num,
                 chunk_index=c.chunk_index,
                 content=c.content,
-                page_number=c.page_number,
-                token_count=c.token_count,
                 embedding=c.embedding,
-                metadata_json=c.metadata,
             )
             for c in chunks
         ]
@@ -47,14 +43,14 @@ class PostgresHybridSearchRepository(HybridSearchRepository):
     async def get_chunks_by_document(self, document_id: UUID) -> list[DocumentChunk]:
         res = await self._session.execute(
             select(DocumentChunkModel)
-            .where(DocumentChunkModel.document_id == document_id)
+            .where(DocumentChunkModel.doc_id == document_id)
             .order_by(DocumentChunkModel.chunk_index.asc())
         )
         return [self._to_entity(m) for m in res.scalars().all()]
 
     async def delete_chunks_by_document(self, document_id: UUID) -> None:
         await self._session.execute(
-            delete(DocumentChunkModel).where(DocumentChunkModel.document_id == document_id)
+            delete(DocumentChunkModel).where(DocumentChunkModel.doc_id == document_id)
         )
         await self._session.commit()
 
@@ -71,11 +67,10 @@ class PostgresHybridSearchRepository(HybridSearchRepository):
 
         candidate_limit = max(top_k * 3, 20)
 
-        # 1. Vector similarity search (pgvector cosine distance)
         vec_stmt = (
             select(DocumentChunkModel)
             .where(
-                DocumentChunkModel.document_id.in_(document_ids),
+                DocumentChunkModel.doc_id.in_(document_ids),
                 DocumentChunkModel.embedding.is_not(None),
             )
             .order_by(DocumentChunkModel.embedding.cosine_distance(query_embedding))
@@ -84,21 +79,19 @@ class PostgresHybridSearchRepository(HybridSearchRepository):
         vec_res = await self._session.execute(vec_stmt)
         vec_chunks = vec_res.scalars().all()
 
-        # 2. Full-Text Search (tsvector + plainto_tsquery)
         ts_query = func.plainto_tsquery("english", query)
         fts_stmt = (
             select(DocumentChunkModel)
             .where(
-                DocumentChunkModel.document_id.in_(document_ids),
-                DocumentChunkModel.search_vector.op("@@")(ts_query),
+                DocumentChunkModel.doc_id.in_(document_ids),
+                DocumentChunkModel.tsv.op("@@")(ts_query),
             )
-            .order_by(func.ts_rank_cd(DocumentChunkModel.search_vector, ts_query).desc())
+            .order_by(func.ts_rank_cd(DocumentChunkModel.tsv, ts_query).desc())
             .limit(candidate_limit)
         )
         fts_res = await self._session.execute(fts_stmt)
         fts_chunks = fts_res.scalars().all()
 
-        # 3. Reciprocal Rank Fusion (RRF)
         chunk_map: dict[UUID, DocumentChunkModel] = {}
         vec_ranks: dict[UUID, int] = {}
         fts_ranks: dict[UUID, int] = {}

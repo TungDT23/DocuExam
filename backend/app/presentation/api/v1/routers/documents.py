@@ -28,7 +28,7 @@ router = APIRouter(prefix="/documents", tags=["Documents"])
 @router.post("/upload", response_model=DocumentDTO, status_code=201)
 async def upload_document(
     file: Annotated[UploadFile, File(...)],
-    current_user: Annotated[User, Depends(require_roles(Role.TEACHER, Role.ADMIN))],
+    current_user: Annotated[User, Depends(require_roles(Role.CREATOR, Role.ADMIN))],
     doc_repo: Annotated[SQLAlchemyDocumentRepository, Depends(get_document_repo)],
     task_queue: Annotated[CeleryTaskQueue, Depends(get_task_queue)],
     settings: Annotated[Settings, Depends(get_settings)],
@@ -86,7 +86,7 @@ async def get_document_chunks(
 @router.delete("/{document_id}", status_code=204)
 async def delete_document(
     document_id: UUID,
-    current_user: Annotated[User, Depends(require_roles(Role.TEACHER, Role.ADMIN))],
+    current_user: Annotated[User, Depends(require_roles(Role.CREATOR, Role.ADMIN))],
     doc_repo: Annotated[SQLAlchemyDocumentRepository, Depends(get_document_repo)],
     search_repo: Annotated[PostgresHybridSearchRepository, Depends(get_search_repo)],
 ) -> None:

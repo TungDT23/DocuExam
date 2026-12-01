@@ -28,7 +28,7 @@ export function App() {
 
           <Route element={<ProtectedRoute />}>
             <Route element={<AppShell />}>
-              <Route element={<ProtectedRoute allowedRoles={["teacher", "admin"]} />}>
+              <Route element={<ProtectedRoute allowedRoles={["CREATOR", "ADMIN"]} />}>
                 <Route path="/documents" element={<DocumentsPage />} />
                 <Route path="/exams" element={<ExamsPage />} />
                 <Route path="/analytics" element={<AnalyticsPage />} />

@@ -1,17 +1,18 @@
-"""Pure Domain Entities (zero ORM or framework dependencies)."""
+"""Pure Domain Entities (zero ORM or framework dependencies) aligned with Section 3."""
 
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from typing import Any
 from uuid import UUID, uuid4
 
 from app.domain.value_objects import (
-    CitationResult,
-    DifficultyLevel,
     DocumentStatus,
+    ExamStatus,
     MatrixConfig,
     QuestionType,
     Role,
     SubmissionStatus,
+    TelemetryTaskType,
 )
 
 
@@ -23,7 +24,7 @@ def _utcnow() -> datetime:
 class User:
     email: str
     full_name: str
-    hashed_password: str
+    password_hash: str
     role: Role = Role.STUDENT
     is_active: bool = True
     id: UUID = field(default_factory=uuid4)
@@ -31,43 +32,46 @@ class User:
 
 
 @dataclass
-class Document:
-    owner_id: UUID
-    filename: str
-    content_type: str
-    file_path: str
-    file_size: int
-    status: DocumentStatus = DocumentStatus.PENDING
-    page_count: int = 0
-    error_message: str | None = None
-    id: UUID = field(default_factory=uuid4)
-    created_at: datetime = field(default_factory=_utcnow)
+class SystemConfig:
+    key: str
+    value: dict[str, Any]
+    updated_by: UUID | None = None
     updated_at: datetime = field(default_factory=_utcnow)
 
 
 @dataclass
+class Document:
+    owner_id: UUID
+    filename: str
+    file_hash: str
+    file_path: str = ""
+    status: DocumentStatus = DocumentStatus.PROCESSING
+    error_message: str | None = None
+    page_count: int = 0
+    pages_content: list[dict[str, Any]] = field(default_factory=list)
+    id: UUID = field(default_factory=uuid4)
+    created_at: datetime = field(default_factory=_utcnow)
+
+
+@dataclass
 class DocumentChunk:
-    document_id: UUID
+    doc_id: UUID
+    page_num: int
     chunk_index: int
     content: str
-    page_number: int = 1
-    token_count: int = 0
     embedding: list[float] | None = None
-    metadata: dict[str, str | int | float] = field(default_factory=dict)
     id: UUID = field(default_factory=uuid4)
 
 
 @dataclass
 class Question:
     exam_id: UUID
-    question_type: QuestionType
-    difficulty: DifficultyLevel
-    prompt: str
-    correct_answer: str
-    options: list[str] = field(default_factory=list)
-    rubric: str = ""
-    max_score: float = 1.0
-    citation: CitationResult | None = None
+    type: QuestionType
+    payload: dict[str, Any]
+    citation_text: str = ""
+    page_num: int | None = None
+    match_score: float = 0.0
+    chunk_id: UUID | None = None
     order_index: int = 0
     id: UUID = field(default_factory=uuid4)
 
@@ -76,9 +80,8 @@ class Question:
 class Exam:
     creator_id: UUID
     title: str
-    document_ids: list[UUID]
     matrix_config: MatrixConfig
-    description: str = ""
+    status: ExamStatus = ExamStatus.DRAFT
     questions: list[Question] = field(default_factory=list)
     id: UUID = field(default_factory=uuid4)
     created_at: datetime = field(default_factory=_utcnow)
@@ -87,38 +90,61 @@ class Exam:
 @dataclass
 class ExamRoom:
     exam_id: UUID
-    creator_id: UUID
     room_code: str
     title: str
-    duration_minutes: int
-    starts_at: datetime
-    ends_at: datetime
-    is_active: bool = True
+    duration_mins: int
+    expires_at: datetime
+    shuffle_questions: bool = False
+    show_answers_after: bool = True
+    is_open: bool = True
     id: UUID = field(default_factory=uuid4)
-    created_at: datetime = field(default_factory=_utcnow)
 
-    def is_open_at(self, now: datetime) -> bool:
-        return self.is_active and self.starts_at <= now <= self.ends_at
+    def is_accessible_at(self, now: datetime) -> bool:
+        return self.is_open and now <= self.expires_at
 
 
 @dataclass
-class AnswerItem:
+class SubmissionAnswer:
+    submission_id: UUID
     question_id: UUID
-    student_answer: str
+    student_response: str = ""
     score: float = 0.0
     max_score: float = 1.0
     ai_feedback: str = ""
-    is_graded: bool = False
+    is_manually_adjusted: bool = False
+    id: UUID = field(default_factory=uuid4)
+
+
+AnswerItem = SubmissionAnswer
 
 
 @dataclass
 class Submission:
     room_id: UUID
     student_id: UUID
-    answers: list[AnswerItem] = field(default_factory=list)
-    total_score: float = 0.0
-    max_total_score: float = 0.0
     status: SubmissionStatus = SubmissionStatus.IN_PROGRESS
+    total_score: float = 0.0
     started_at: datetime = field(default_factory=_utcnow)
     submitted_at: datetime | None = None
+    answers: list[SubmissionAnswer] = field(default_factory=list)
     id: UUID = field(default_factory=uuid4)
+
+
+@dataclass
+class AITelemetryLog:
+    task_type: TelemetryTaskType
+    model_name: str
+    latency_ms: int
+    tokens_used: int = 0
+    is_success: bool = True
+    id: UUID = field(default_factory=uuid4)
+    created_at: datetime = field(default_factory=_utcnow)
+
+
+@dataclass
+class EvaluationRun:
+    doc_id: UUID
+    mode_name: str
+    metrics_summary: dict[str, Any]
+    id: UUID = field(default_factory=uuid4)
+    created_at: datetime = field(default_factory=_utcnow)

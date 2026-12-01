@@ -211,7 +211,7 @@ class SubmitAndGradeExam:
             student_answer = incoming_map.get(q_id, existing_map.get(q_id, "")).strip()
             max_total += question.max_score
 
-            if question.question_type == QuestionType.MULTIPLE_CHOICE:
+            if question.type == QuestionType.MCQ:
                 is_correct = student_answer.lower() == question.correct_answer.strip().lower()
                 score = question.max_score if is_correct else 0.0
                 feedback = (
@@ -249,7 +249,7 @@ class SubmitAndGradeExam:
         sub.answers = graded_answers
         sub.total_score = round(total_score, 2)
         sub.max_total_score = round(max_total, 2)
-        sub.status = SubmissionStatus.GRADED
+        sub.status = SubmissionStatus.SUBMITTED
         sub.submitted_at = datetime.now(timezone.utc)
 
         saved = await self._submission_repo.update(sub)

@@ -36,7 +36,7 @@ class GetRoomStatistics:
         submissions = [
             s
             for s in await self._submission_repo.list_by_room(room_id)
-            if s.status == SubmissionStatus.GRADED
+            if s.status == SubmissionStatus.SUBMITTED
         ]
         if not submissions:
             return RoomStatisticsDTO(

@@ -74,7 +74,7 @@ class ValidateAndUploadDocument:
             content_type=content_type,
             file_path="",
             file_size=len(content),
-            status=DocumentStatus.PENDING,
+            status=DocumentStatus.PROCESSING,
         )
         target_path = self._upload_dir / f"{doc.id}{ext or '.bin'}"
         target_path.write_bytes(content)

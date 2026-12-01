@@ -29,7 +29,7 @@ router = APIRouter(prefix="/analytics", tags=["Analytics"])
 @router.get("/rooms/{room_id}", response_model=RoomStatisticsDTO)
 async def get_room_statistics(
     room_id: UUID,
-    _: Annotated[User, Depends(require_roles(Role.TEACHER, Role.ADMIN))],
+    _: Annotated[User, Depends(require_roles(Role.CREATOR, Role.ADMIN))],
     room_repo: Annotated[SQLAlchemyExamRoomRepository, Depends(get_room_repo)],
     submission_repo: Annotated[SQLAlchemySubmissionRepository, Depends(get_submission_repo)],
 ) -> RoomStatisticsDTO:
@@ -39,7 +39,7 @@ async def get_room_statistics(
 @router.post("/benchmark", response_model=BenchmarkResultDTO)
 async def run_benchmark(
     body: BenchmarkRequest,
-    _: Annotated[User, Depends(require_roles(Role.TEACHER, Role.ADMIN))],
+    _: Annotated[User, Depends(require_roles(Role.CREATOR, Role.ADMIN))],
     search_repo: Annotated[PostgresHybridSearchRepository, Depends(get_search_repo)],
     embedding_gateway: Annotated[GeminiEmbeddingGateway, Depends(get_embedding_gateway)],
 ) -> BenchmarkResultDTO:

@@ -21,7 +21,7 @@ export function LoginPage() {
     try {
       const res = await authApi.login({ email, password });
       setAuth(res.access_token, res.user);
-      navigate(res.user.role === "student" ? "/room" : "/documents");
+      navigate(res.user.role === "STUDENT" ? "/room" : "/documents");
     } catch {
       setError("Invalid email or password.");
     } finally {

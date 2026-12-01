@@ -1,37 +1,47 @@
-"""Domain Value Objects and Enumerations."""
+"""Domain Value Objects and Enumerations matching Section 3 Schema."""
 
 from dataclasses import dataclass, field
 from enum import StrEnum
 
 
 class Role(StrEnum):
-    ADMIN = "admin"
-    TEACHER = "teacher"
-    STUDENT = "student"
+    CREATOR = "CREATOR"
+    STUDENT = "STUDENT"
+    ADMIN = "ADMIN"
 
 
 class DocumentStatus(StrEnum):
-    PENDING = "pending"
-    PROCESSING = "processing"
-    READY = "ready"
-    FAILED = "failed"
+    PROCESSING = "PROCESSING"
+    READY = "READY"
+    FAILED = "FAILED"
+
+
+class ExamStatus(StrEnum):
+    DRAFT = "DRAFT"
+    PUBLISHED = "PUBLISHED"
 
 
 class QuestionType(StrEnum):
-    MULTIPLE_CHOICE = "multiple_choice"
-    SHORT_ESSAY = "short_essay"
+    MCQ = "MCQ"
+    SHORT_ESSAY = "SHORT_ESSAY"
 
 
 class DifficultyLevel(StrEnum):
-    EASY = "easy"
-    MEDIUM = "medium"
-    HARD = "hard"
+    EASY = "EASY"
+    MEDIUM = "MEDIUM"
+    HARD = "HARD"
 
 
 class SubmissionStatus(StrEnum):
-    IN_PROGRESS = "in_progress"
-    SUBMITTED = "submitted"
-    GRADED = "graded"
+    IN_PROGRESS = "IN_PROGRESS"
+    SUBMITTED = "SUBMITTED"
+
+
+class TelemetryTaskType(StrEnum):
+    INGEST = "INGEST"
+    GENERATE_EXAM = "GENERATE_EXAM"
+    GRADE_ESSAY = "GRADE_ESSAY"
+    BENCHMARK = "BENCHMARK"
 
 
 @dataclass(frozen=True)
@@ -56,7 +66,7 @@ class CitationResult:
     """Verification result linking a generated question to its source chunk."""
 
     chunk_id: str | None
-    source_quote: str
-    match_rate: float
+    citation_text: str
+    match_score: float
     is_verified: bool
-    page_number: int | None = None
+    page_num: int | None = None

@@ -1,12 +1,12 @@
-export type Role = "admin" | "teacher" | "student";
+export type Role = "ADMIN" | "CREATOR" | "STUDENT";
 
-export type DocumentStatus = "pending" | "processing" | "ready" | "failed";
+export type DocumentStatus = "PROCESSING" | "READY" | "FAILED";
 
-export type QuestionType = "multiple_choice" | "short_essay";
+export type QuestionType = "MCQ" | "SHORT_ESSAY";
 
-export type DifficultyLevel = "easy" | "medium" | "hard";
+export type DifficultyLevel = "EASY" | "MEDIUM" | "HARD";
 
-export type SubmissionStatus = "in_progress" | "submitted" | "graded";
+export type SubmissionStatus = "IN_PROGRESS" | "SUBMITTED";
 
 export interface User {
   id: string;

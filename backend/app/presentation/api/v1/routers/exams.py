@@ -46,7 +46,7 @@ router = APIRouter(prefix="/exams", tags=["Exams"])
 @router.post("/generate", response_model=ExamDTO, status_code=201)
 async def generate_exam(
     body: GenerateExamRequest,
-    current_user: Annotated[User, Depends(require_roles(Role.TEACHER, Role.ADMIN))],
+    current_user: Annotated[User, Depends(require_roles(Role.CREATOR, Role.ADMIN))],
     search_repo: Annotated[PostgresHybridSearchRepository, Depends(get_search_repo)],
     exam_repo: Annotated[SQLAlchemyExamRepository, Depends(get_exam_repo)],
     embedding_gateway: Annotated[GeminiEmbeddingGateway, Depends(get_embedding_gateway)],
@@ -64,7 +64,7 @@ async def generate_exam(
 
 @router.get("", response_model=list[ExamDTO])
 async def list_exams(
-    current_user: Annotated[User, Depends(require_roles(Role.TEACHER, Role.ADMIN))],
+    current_user: Annotated[User, Depends(require_roles(Role.CREATOR, Role.ADMIN))],
     exam_repo: Annotated[SQLAlchemyExamRepository, Depends(get_exam_repo)],
 ) -> list[ExamDTO]:
     exams = await exam_repo.list_by_creator(current_user.id)
@@ -88,7 +88,7 @@ async def regenerate_question(
     exam_id: UUID,
     question_id: UUID,
     body: RegenerateQuestionRequest,
-    current_user: Annotated[User, Depends(require_roles(Role.TEACHER, Role.ADMIN))],
+    current_user: Annotated[User, Depends(require_roles(Role.CREATOR, Role.ADMIN))],
     exam_repo: Annotated[SQLAlchemyExamRepository, Depends(get_exam_repo)],
     search_repo: Annotated[PostgresHybridSearchRepository, Depends(get_search_repo)],
     embedding_gateway: Annotated[GeminiEmbeddingGateway, Depends(get_embedding_gateway)],
@@ -107,7 +107,7 @@ async def regenerate_question(
 @router.get("/{exam_id}/export")
 async def export_exam(
     exam_id: UUID,
-    _: Annotated[User, Depends(require_roles(Role.TEACHER, Role.ADMIN))],
+    _: Annotated[User, Depends(require_roles(Role.CREATOR, Role.ADMIN))],
     exam_repo: Annotated[SQLAlchemyExamRepository, Depends(get_exam_repo)],
     exporter: Annotated[WeasyPrintExamExporter, Depends(get_exam_exporter)],
     format: str = Query(default="pdf", pattern="^(pdf|docx)$"),

@@ -21,7 +21,7 @@ export function AppShell() {
   };
 
   const navItems =
-    user?.role === "student"
+    user?.role === "STUDENT"
       ? [{ to: "/room", label: "Exam Room", icon: GraduationCap }]
       : [
           { to: "/documents", label: "Documents", icon: FileText },

@@ -45,7 +45,7 @@ router = APIRouter(prefix="/rooms", tags=["Exam Rooms"])
 @router.post("", response_model=ExamRoomDTO, status_code=201)
 async def create_room(
     body: CreateRoomRequest,
-    current_user: Annotated[User, Depends(require_roles(Role.TEACHER, Role.ADMIN))],
+    current_user: Annotated[User, Depends(require_roles(Role.CREATOR, Role.ADMIN))],
     exam_repo: Annotated[SQLAlchemyExamRepository, Depends(get_exam_repo)],
     room_repo: Annotated[SQLAlchemyExamRoomRepository, Depends(get_room_repo)],
 ) -> ExamRoomDTO:
@@ -54,7 +54,7 @@ async def create_room(
 
 @router.get("", response_model=list[ExamRoomDTO])
 async def list_rooms(
-    current_user: Annotated[User, Depends(require_roles(Role.TEACHER, Role.ADMIN))],
+    current_user: Annotated[User, Depends(require_roles(Role.CREATOR, Role.ADMIN))],
     room_repo: Annotated[SQLAlchemyExamRoomRepository, Depends(get_room_repo)],
 ) -> list[ExamRoomDTO]:
     rooms = await room_repo.list_by_creator(current_user.id)
